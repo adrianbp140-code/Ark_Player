@@ -1,0 +1,10 @@
+# Agent Rules - MemPalace Integration
+
+Sempre que iniciar uma nova tarefa, pesquisa ou depuração neste workspace, você DEVE usar as ferramentas do servidor MCP `mempalace` para buscar o contexto histórico e recuperar memórias pertinentes.
+
+## Diretrizes de Uso da Memória (MemPalace):
+1. **Recuperação de Contexto (Início de cada tarefa ou interação):**
+   - Use ferramentas como `mempalace_search` ou `mempalace_kg_query` para buscar informações sobre o projeto, decisões anteriores ou APIs personalizadas que o usuário já tenha criado ou documentado.
+   
+2. **Atualização da Memória (Após conclusões ou alterações importantes):**
+   - Ao concluir alterações relevantes, corrigir bugs complexos ou tomar decisões arquiteturais significativas, utilize as ferramentas do `mempalace` (como `mempalace_kg_add`) para registrar esse novo conhecimento na base de conhecimento local do MemPalace.

@@ -1,0 +1,131 @@
+name: Compile FFmpeg for ArkPlayer
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        abi: [arm64-v8a]
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup NDK
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r26b
+          add-to-path: true
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential yasm nasm pkg-config cmake
+
+      - name: Download FFmpeg source
+        run: |
+          git clone --depth 1 -b n6.0 https://github.com/FFmpeg/FFmpeg.git ffmpeg
+
+      - name: Build FFmpeg Shared Libs
+        run: |
+          NDK_PATH=$ANDROID_NDK_HOME
+          JOBS="$(nproc)"
+          ABI=${{ matrix.abi }}
+          
+          # Configurações para arm64-v8a
+          ARCH="aarch64"
+          CPU="armv8-a"
+          # No NDK moderno, os binários de cross-compile ficam em toolchains/llvm/prebuilt/linux-x86_64/bin
+          TOOLCHAIN_BIN="${NDK_PATH}/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          
+          # Definindo os binários explicitamente
+          CC="${TOOLCHAIN_BIN}/aarch64-linux-android21-clang"
+          CXX="${TOOLCHAIN_BIN}/aarch64-linux-android21-clang++"
+          
+          cd ffmpeg
+
+          ./configure \
+              --prefix=$(pwd)/output/$ABI \
+              --enable-shared \
+              --disable-static \
+              --target-os=android \
+              --arch=$ARCH \
+              --cpu=$CPU \
+              --cc="$CC" \
+              --cxx="$CXX" \
+              --nm="${TOOLCHAIN_BIN}/llvm-nm" \
+              --ar="${TOOLCHAIN_BIN}/llvm-ar" \
+              --ranlib="${TOOLCHAIN_BIN}/llvm-ranlib" \
+              --strip="${TOOLCHAIN_BIN}/llvm-strip" \
+              --enable-cross-compile \
+              --disable-doc \
+              --disable-programs \
+              --disable-everything \
+              --disable-avdevice \
+              --enable-swresample \
+              --enable-avformat \
+              --enable-avfilter \
+              --enable-decoder=dsd_lsbf,dsd_msbf,dsd_lsbf_planar,dsd_msbf_planar,dsf,flac,alac,pcm_s24le,pcm_s24be,pcm_s32le,pcm_s32be,pcm_f32le,pcm_f32be,pcm_s16le,pcm_s16be,truehd,mlp,eac3,ac3,aac,mp3,opus,vorbis,wavpack \
+              --enable-demuxer=dsf,dsd,flac,wav,mov,matroska,ogg \
+              --enable-filter=aresample \
+              --enable-asm \
+              --enable-neon \
+              --extra-cflags="-fPIC" \
+              --extra-ldflags="-Wl,-Bsymbolic"
+
+          make -j$JOBS
+          make install
+
+      - name: Prepare Artifacts
+        run: |
+          mkdir -p workspace/libs/${{ matrix.abi }}
+          cp -L ffmpeg/output/${{ matrix.abi }}/lib/*.so workspace/libs/${{ matrix.abi }}/
+          mkdir -p workspace/include
+          cp -r ffmpeg/output/${{ matrix.abi }}/include/* workspace/include/
+
+      - name: Upload Temp Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ffmpeg-libs-${{ matrix.abi }}
+          path: workspace/
+
+  commit_libs:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download All Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: temp_libs
+
+      - name: Organize and Commit
+        run: |
+          # Criar estrutura no repositório
+          BASE_DIR="app/src/main/cpp/ffmpeg"
+          mkdir -p $BASE_DIR
+          
+          # Copiar includes
+          cp -r temp_libs/ffmpeg-libs-arm64-v8a/include $BASE_DIR/
+          
+          # Copiar libs arm64
+          mkdir -p $BASE_DIR/arm64-v8a/lib
+          cp temp_libs/ffmpeg-libs-arm64-v8a/libs/arm64-v8a/*.so $BASE_DIR/arm64-v8a/lib/
+
+          # Commit e Push
+          git config --global user.name "GitHub Action"
+          git config --global user.email "action@github.com"
+          git add $BASE_DIR
+          git commit -m "chore: update ffmpeg native libs for ArkPlayer [skip ci]" || echo "No changes to commit"
+          git pull --rebase origin main
+          git push
