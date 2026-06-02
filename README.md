@@ -41,25 +41,10 @@ O coração do ArkPlayer possui um decodificador próprio implementado em C++ at
 
 ## ⚙️ Configuração e Build
 
-### 1. Requisitos de Ambiente
+### Requisitos de Ambiente
 *   Android Studio Koala ou mais recente.
 *   Android SDK (API level 36).
 *   Android NDK r26b.
-
-### 2. Configurando Credenciais Locais
-Por razões de segurança, as chaves de API e segredos do Tidal e OneDrive são injetadas em tempo de build a partir de um arquivo local. Crie um arquivo `local.properties` na raiz do seu projeto e adicione as seguintes propriedades:
-
-```properties
-# Caminho do SDK do Android no seu computador
-sdk.dir=SEU_CAMINHO_PARA_O_SDK
-
-# Credenciais de APIs de Terceiros
-tidal.client_id="SEU_TIDAL_CLIENT_ID"
-tidal.client_secret="SEU_TIDAL_CLIENT_SECRET"
-onedrive.client_id="SEU_ONEDRIVE_CLIENT_ID"
-```
-
-O Gradle lerá automaticamente esse arquivo e gerará os campos no `BuildConfig` sem expor segredos no histórico de versionamento do Git.
 
 ---
 
