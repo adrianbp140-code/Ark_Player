@@ -1,53 +1,53 @@
 # ArkPlayer
 
-O **ArkPlayer** é um reprodutor de áudio audiófilo de alta fidelidade (Hi-Fi) para Android. Ele foi projetado para oferecer reprodução de áudio bit-perfect, baixa latência e suporte nativo a formatos de alta resolução, integrando também serviços na nuvem e streaming.
+**ArkPlayer** is a high-fidelity (Hi-Fi) audiophile audio player for Android. It is designed to offer bit-perfect audio playback, low-latency, and native support for high-resolution formats, integrating cloud storage and streaming services.
 
 ---
 
-## 🚀 Principais Recursos
+## 🚀 Key Features
 
-### 🔊 Mecanismo de Áudio Nativo (JNI / C++)
-O coração do ArkPlayer possui um decodificador próprio implementado em C++ através do NDK do Android e acoplado à biblioteca **FFmpeg**, garantindo processamento e decodificação otimizados de formatos complexos:
-*   **Decodificação DSD Nativa (D2P):** Expansão Bit-Perfect de áudio DSD de 1-bit para 32-bit Float a 2.8MHz/5.6MHz operando diretamente na camada de áudio nativa.
-*   **Filtro Passa-Baixas (LPF) Dinâmico:** Filtro Kaiser ultra-steep (β=16) para transição de decimação e eliminação de ruídos de alta frequência acima de 24kHz/30kHz/50kHz.
-*   **Downmix ITU-R BS.775:** Downmix manual integrado de canais surround (ex: 5.1ch) para estéreo (2ch) operando diretamente na onda nativa a 2.8MHz.
-*   **Bypass Shield:** Detecção inteligente de DACs USB externos (como dispositivos HiBy) com capacidade de bypass das limitações de processamento de áudio padrão do Android.
+### 🔊 Native Audio Engine (JNI / C++)
+The heart of ArkPlayer features a custom-built decoder implemented in C++ through the Android NDK and integrated with the **FFmpeg** library, ensuring optimized processing and decoding of complex formats:
+*   **Native DSD Decoding (D2P):** Bit-Perfect expansion of 1-bit DSD audio to 32-bit Float at 2.8MHz/5.6MHz operating directly on the native audio layer.
+*   **Dynamic Low-Pass Filter (LPF):** Ultra-steep Kaiser filter (β=16) for decimation transition and elimination of high-frequency noise above 24kHz/30kHz/50kHz.
+*   **ITU-R BS.775 Downmix:** Integrated manual downmix of surround channels (e.g., 5.1ch) to stereo (2ch) operating directly on the 2.8MHz native wave.
+*   **Bypass Shield:** Intelligent detection of external USB DACs (such as HiBy devices) with the ability to bypass default Android audio processing limitations.
 
-### 📁 Suporte Amplo a Formatos
-*   **Formatos Audiófilos:** DSF, DFF (DSD64/DSD128), FLAC, AIFF, ALAC e WAV.
-*   **Canais Avançados:** Suporte a decodificação de TrueHD, MLP, EAC3 e AC3.
-*   **Metadados Robustos:** Extração nativa de capas de álbum e tags ID3 de arquivos locais de áudio através da biblioteca JAudioTagger.
+### 📁 Broad Format Support
+*   **Audiophile Formats:** DSF, DFF (DSD64/DSD128), FLAC, AIFF, ALAC, and WAV.
+*   **Advanced Formats:** Support for decoding TrueHD, MLP, EAC3, and AC3.
+*   **Robust Metadata:** Native extraction of album art and ID3 tags from local audio files using the JAudioTagger library.
 
-### ☁️ Integração com Serviços
-*   **Microsoft OneDrive:** Navegue, reproduza e gerencie sua biblioteca de áudio armazenada na nuvem do OneDrive com renovação automática de tokens de download via API do Microsoft Graph.
-*   **Tidal Streaming:** Conecte sua conta do Tidal para pesquisar faixas, álbuns e playlists diretamente no player com streaming de áudio de alta resolução.
+### ☁️ Cloud & Streaming Integration
+*   **Microsoft OneDrive:** Browse, play, and manage your audio library stored in the OneDrive cloud with automatic download token renewal via the Microsoft Graph API.
+*   **Tidal Streaming:** Connect your Tidal account to search for tracks, albums, and playlists directly in the player with high-resolution audio streaming.
 
-### 🎨 Interface Moderna (Jetpack Compose)
-*   **Design Minimalista:** UI totalmente construída em Jetpack Compose com navegação por abas intuitiva.
-*   **Spectrum Visualizer:** Analisador de espectro de áudio animado integrado em tempo real no player principal e na lista de reprodução, reagindo dinamicamente às frequências da música.
+### 🎨 Modern Interface (Jetpack Compose)
+*   **Minimalist Design:** UI entirely built in Jetpack Compose with an intuitive tab-based navigation.
+*   **Spectrum Visualizer:** Integrated real-time animated audio spectrum analyzer in the main player and queue view, reacting dynamically to music frequencies.
 
 ---
 
-## 🛠️ Arquitetura e Estrutura do Projeto
+## 🛠️ Architecture & Project Structure
 
-*   `/app/src/main/cpp`: Camada de processamento nativo em C++ (decodificação de áudio, resampler e ponte JNI para o player).
+*   `/app/src/main/cpp`: Native C++ processing layer (audio decoding, resampler, and JNI bridge to the player).
 *   `/app/src/main/java`:
-    *   `com.arkplayer.playback`: Mecanismo e serviços de reprodução de áudio de baixa latência baseados no ExoPlayer (Media3).
-    *   `com.arkplayer.auth`: Módulos de autenticação e conexões com OneDrive (AppAuth) e Tidal (OAuth Device Flow).
-    *   `com.arkplayer.ui`: Telas e componentes em Jetpack Compose (Spectrum visualizer, player principal e exploradores).
-*   `/app/src/main/jniLibs`: Bibliotecas compartilhadas do FFmpeg (`.so`) compiladas para a arquitetura `arm64-v8a`.
+    *   `com.arkplayer.playback`: Low-latency audio playback engine and services based on ExoPlayer (Media3).
+    *   `com.arkplayer.auth`: Authentication modules and connections for OneDrive (AppAuth) and Tidal (OAuth Device Flow).
+    *   `com.arkplayer.ui`: Jetpack Compose screens and components (Spectrum visualizer, main player, and explorers).
+*   `/app/src/main/jniLibs`: Precompiled FFmpeg shared libraries (`.so`) for the `arm64-v8a` architecture.
 
 ---
 
-## ⚙️ Configuração e Build
+## ⚙️ Configuration & Build
 
-### Requisitos de Ambiente
-*   Android Studio Koala ou mais recente.
+### Environment Requirements
+*   Android Studio Koala or newer.
 *   Android SDK (API level 36).
 *   Android NDK r26b.
 
 ---
 
-## 📄 Licença
+## 📄 License
 
-Este projeto é desenvolvido para fins acadêmicos e pessoais. Consulte as licenças de terceiros integradas para uso das dependências como FFmpeg e JAudioTagger.
+This project is developed for academic and personal purposes. Please refer to integrated third-party licenses for dependencies like FFmpeg and JAudioTagger.
