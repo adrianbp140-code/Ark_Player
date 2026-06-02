@@ -50,4 +50,6 @@ The heart of ArkPlayer features a custom-built decoder implemented in C++ throug
 
 ## 📄 License
 
-This project is developed for academic and personal purposes. Please refer to integrated third-party licenses for dependencies like FFmpeg and JAudioTagger.
+This project is proprietary. All rights are reserved to Adrian Borges. No part of this software may be copied, modified, or distributed without explicit written consent. See the [LICENSE](LICENSE) file for full details.
+
+*Note: Please refer to integrated third-party licenses for dependencies like FFmpeg and JAudioTagger.*
