@@ -34,6 +34,8 @@ qa-artifacts/
 .antigravitycli/
 .gemini/
 .ghidra/
+.cursorrules
+.gemini-rules
 
 # Arquivos temporários e logs de compilação
 compile_output.txt
