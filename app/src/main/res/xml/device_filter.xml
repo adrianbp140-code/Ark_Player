@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- USB Class 1 = Áudio. Isso faz o app não ser sugerido para mouses/teclados, apenas DACs. -->
-    <usb-device class="1" />
-</resources>
